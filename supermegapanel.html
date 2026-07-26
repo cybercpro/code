@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperMegaPanel - Tu Centro de Control</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger-color: #ef4444;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --text-color: #f3f4f6;
+            --accent-color: #60a5fa;
+            --accent-hover: #93c5fd;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.3s, color 0.3s; }
+        
+        body { background-color: var(--bg-color); color: var(--text-color); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 { font-size: 1.5rem; font-weight: 800; color: var(--accent-color); }
+
+        .controls button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .btn-config { background-color: var(--accent-color); color: white; }
+        .btn-config:hover { background-color: var(--accent-hover); }
+        .btn-theme { background-color: transparent; border: 2px solid var(--text-color) !important; color: var(--text-color); }
+
+        /* Main Content */
+        main { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .card-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .card-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .card-url { font-size: 0.8rem; opacity: 0.7; word-break: break-all; }
+
+        /* Modal / Config Panel */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 1.5rem; }
+        .close-btn { cursor: pointer; font-size: 1.5rem; background: none; border: none; color: var(--text-color); }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+            border: 1px solid #ccc;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .btn-save { width: 100%; background-color: var(--accent-color); color: white; padding: 0.75rem; border: none; border-radius: var(--border-radius); cursor: pointer; font-weight: bold; }
+        
+        .link-list { margin-top: 1.5rem; max-height: 300px; overflow-y: auto; }
+        .link-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(128,128,128,0.2);
+        }
+        .btn-delete { background-color: var(--danger-color); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+
+        .empty-state { text-align: center; padding: 3rem; opacity: 0.6; }
+        
+        /* GitHub Badge */
+        .github-badge { position: fixed; bottom: 1rem; right: 1rem; font-size: 0.8rem; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚀 SuperMegaPanel</h1>
+        <div class="controls">
+            <button class="btn-theme" onclick="toggleTheme()" id="themeBtn">🌙 Modo</button>
+            <button class="btn-config" onclick="openConfig()">⚙️ Configurar</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="linksGrid" class="grid-container">
+            <!-- Los enlaces se generarán aquí -->
+        </div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h2>No hay enlaces configurados</h2>
+            <p>Haz clic en "Configurar" para agregar tus primeras páginas.</p>
+        </div>
+    </main>
+
+    <!-- Modal de Configuración -->
+    <div id="configModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Configurar Enlaces</h2>
+                <button class="close-btn" onclick="closeConfig()">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="newTitle">Nombre del Sitio</label>
+                <input type="text" id="newTitle" placeholder="Ej: Mi Blog, Noticias, YouTube">
+            </div>
+            <div class="form-group">
+                <label for="newUrl">URL (https://...)</label>
+                <input type="url" id="newUrl" placeholder="https://www.ejemplo.com">
+            </div>
+            <button class="btn-save" onclick="addLink()">Agregar Enlace</button>
+
+            <div class="link-list" id="linkList">
+                <!-- Lista para editar/borrar -->
+            </div>
+        </div>
+    </div>
+
+    <div class="github-badge">Listo para GitHub Pages</div>
+
+    <script>
+        // --- Lógica del Sistema ---
+
+        // Datos por defecto si es la primera vez
+        const defaultLinks = [
+            { title: 'Google', url: 'https://www.google.com', icon: '🔍' },
+            { title: 'YouTube', url: 'https://www.youtube.com', icon: '▶️' },
+            { title: 'GitHub', url: 'https://github.com', icon: '🐙' }
+        ];
+
+        let links = [];
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLinks();
+            loadTheme();
+            renderLinks();
+        });
+
+        // Cargar enlaces desde LocalStorage
+        function loadLinks() {
+            const stored = localStorage.getItem('superMegaLinks');
+            if (stored) {
+                links = JSON.parse(stored);
+            } else {
+                links = [...defaultLinks];
+                saveLinks();
+            }
+        }
+
+        // Guardar enlaces en LocalStorage
+        function saveLinks() {
+            localStorage.setItem('superMegaLinks', JSON.stringify(links));
+            renderLinks();
+            renderConfigList();
+        }
+
+        // Renderizar la cuadrícula principal
+        function renderLinks() {
+            const grid = document.getElementById('linksGrid');
+            const emptyState = document.getElementById('emptyState');
+            grid.innerHTML = '';
+
+            if (links.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            emptyState.style.display = 'none';
+
+            links.forEach((link, index) => {
+                const card = document.createElement('a');
+                card.className = 'card';
+                card.href = link.url;
+                card.target = '_blank'; // Abrir en nueva pestaña
+                
+                // Intentar obtener un emoji o usar uno genérico
+                const icon = link.icon || getFaviconEmoji(link.url);
+
+                card.innerHTML = `
+                    <div class="card-icon">${icon}</div>
+                    <div class="card-title">${link.title}</div>
+                    <div class="card-url">${new URL(link.url).hostname}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Función auxiliar para iconos simples
+        function getFaviconEmoji(url) {
+            if (url.includes('google')) return '🔍';
+            if (url.includes('youtube')) return '▶️';
+            if (url.includes('github')) return '🐙';
+            if (url.includes('twitter') || url.includes('x.com')) return '🐦';
+            if (url.includes('facebook')) return '📘';
+            if (url.includes('instagram')) return '📸';
+            if (url.includes('reddit')) return '🤖';
+            if (url.includes('amazon')) return '📦';
+            if (url.includes('netflix')) return '🎬';
+            if (url.includes('twitch')) return '🎮';
+            if (url.includes('linkedin')) return '💼';
+            return '🌐';
+        }
+
+        // --- Gestión del Modal y Configuración ---
+
+        function openConfig() {
+            document.getElementById('configModal').style.display = 'flex';
+            renderConfigList();
+        }
+
+        function closeConfig() {
+            document.getElementById('configModal').style.display = 'none';
+        }
+
+        // Cerrar modal si se hace clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('configModal');
+            if (event.target == modal) {
+                closeConfig();
+            }
+        }
+
+        function addLink() {
+            const titleInput = document.getElementById('newTitle');
+            const urlInput = document.getElementById('newUrl');
+            
+            const title = titleInput.value.trim();
+            let url = urlInput.value.trim();
+
+            if (!title || !url) {
+                alert('Por favor completa ambos campos');
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            try {
+                new URL(url); // Validar URL
+            } catch (_) {
+                alert('URL inválida');
+                return;
+            }
+
+            links.push({ title, url, icon: getFaviconEmoji(url) });
+            saveLinks();
+            
+            titleInput.value = '';
+            urlInput.value = '';
+            titleInput.focus();
+        }
+
+        function deleteLink(index) {
+            if(confirm('¿Seguro que quieres eliminar este enlace?')) {
+                links.splice(index, 1);
+                saveLinks();
+            }
+        }
+
+        function renderConfigList() {
+            const list = document.getElementById('linkList');
+            list.innerHTML = '';
+            
+            links.forEach((link, index) => {
+                const item = document.createElement('div');
+                item.className = 'link-item';
+                item.innerHTML = `
+                    <span><strong>${link.title}</strong> <small>(${new URL(link.url).hostname})</small></span>
+                    <button class="btn-delete" onclick="deleteLink(${index})">Eliminar</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- Modo Oscuro / Claro ---
+
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('superMegaTheme', newTheme);
+            
+            const btn = document.getElementById('themeBtn');
+            btn.textContent = newTheme === 'dark' ? '☀️ Modo' : '🌙 Modo';
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('superMegaTheme');
+            if (savedTheme) {
+                document.body.setAttribute('data-theme', savedTheme);
+                const btn = document.getElementById('themeBtn');
+                btn.textContent = savedTheme === 'dark' ? '☀️ Modo' : '🌙 Modo';
+            }
+        }
+    </script>
+</body>
+</html>
