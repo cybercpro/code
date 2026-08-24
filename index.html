@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperMegaPanel de Navegación</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-top: 0;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        /* Grid de Botones */
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .link-card {
+            background-color: #334155;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 80px;
+        }
+
+        .link-card:hover {
+            transform: translateY(-3px);
+            background-color: var(--primary);
+        }
+
+        .link-card span {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .delete-btn {
+            margin-top: 8px;
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .delete-btn:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* Formulario */
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: white;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        button.add-btn {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button.add-btn:hover {
+            background-color: #16a34a;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .github-badge {
+            background: #333;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .reset-btn {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🚀 SuperMegaPanel</h1>
+            <p>Tu centro de comando web personal</p>
+        </header>
+
+        <!-- Panel de Enlaces -->
+        <div class="panel">
+            <h2>Mis Sitios Favoritos</h2>
+            <div id="linksContainer" class="links-grid">
+                <!-- Los enlaces se generarán aquí -->
+            </div>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                No tienes enlaces guardados. ¡Agrega uno abajo!
+            </div>
+        </div>
+
+        <!-- Panel de Configuración -->
+        <div class="panel">
+            <h2>⚙️ Configuración</h2>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">
+                Agrega nuevas páginas. El nombre es lo que verás en el botón, la URL es la dirección web (ej: https://google.com).
+                <br><small>💾 Los datos se guardan automáticamente en este navegador.</small>
+            </p>
+            
+            <form id="addForm">
+                <div class="form-group">
+                    <input type="text" id="siteName" placeholder="Nombre del sitio (ej: Mi Blog)" required>
+                    <input type="url" id="siteUrl" placeholder="URL (ej: https://miweb.com)" required>
+                    <button type="submit" class="add-btn">Agregar</button>
+                </div>
+            </form>
+
+            <div class="actions">
+                <span class="github-badge">Listo para GitHub Pages</span>
+                <button onclick="resetData()" class="reset-btn">Borrar Todo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Clave para localStorage
+        const STORAGE_KEY = 'supermegapanel_links';
+
+        // Enlaces por defecto si está vacío
+        const defaultLinks = [
+            { name: 'Google', url: 'https://google.com' },
+            { name: 'YouTube', url: 'https://youtube.com' },
+            { name: 'GitHub', url: 'https://github.com' },
+            { name: 'Stack Overflow', url: 'https://stackoverflow.com' }
+        ];
+
+        // Cargar enlaces
+        function loadLinks() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                return JSON.parse(stored);
+            }
+            return [...defaultLinks];
+        }
+
+        // Guardar enlaces
+        function saveLinks(links) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+            renderLinks();
+        }
+
+        // Renderizar (mostrar) los enlaces en el HTML
+        function renderLinks() {
+            const links = loadLinks();
+            const container = document.getElementById('linksContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            container.innerHTML = '';
+
+            if (links.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            links.forEach((link, index) => {
+                const card = document.createElement('div');
+                card.className = 'link-card';
+                
+                // Click en la tarjeta abre el enlace
+                card.onclick = (e) => {
+                    // Evitar abrir si se hizo click en el botón de borrar
+                    if(e.target.classList.contains('delete-btn')) return;
+                    window.open(link.url, '_blank');
+                };
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = link.name;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = '🗑️ Eliminar';
+                deleteBtn.onclick = () => deleteLink(index);
+
+                card.appendChild(nameSpan);
+                card.appendChild(deleteBtn);
+                container.appendChild(card);
+            });
+        }
+
+        // Agregar nuevo enlace
+        document.getElementById('addForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('siteName');
+            const urlInput = document.getElementById('siteUrl');
+
+            const name = nameInput.value.trim();
+            let url = urlInput.value.trim();
+
+            if (!name || !url) return;
+
+            // Asegurar que tenga protocolo http/https
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            const links = loadLinks();
+            links.push({ name, url });
+            saveLinks(links);
+
+            nameInput.value = '';
+            urlInput.value = '';
+            nameInput.focus();
+        });
+
+        // Eliminar un enlace
+        function deleteLink(index) {
+            if(confirm('¿Estás seguro de querer eliminar este enlace?')) {
+                const links = loadLinks();
+                links.splice(index, 1);
+                saveLinks(links);
+            }
+        }
+
+        // Borrar todo (Reset)
+        function resetData() {
+            if(confirm('⚠️ Esto borrará todos tus enlaces personalizados y restaurará los predeterminados. ¿Continuar?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderLinks();
+            }
+        }
+
+        // Inicializar al cargar
+        renderLinks();
+    </script>
+</body>
+</html>
